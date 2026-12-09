@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>气密试验 · 记录库换库控制台</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>气密试验记录库 · 换库控制台</h1>
+  <div id="phase-badge" class="badge">加载中…</div>
+</header>
+
+<main>
+  <section class="grid">
+    <!-- 两台库容器 -->
+    <div class="card" id="old-card">
+      <h2>旧记录库 <small>db-old（独立容器 + 数据卷 vol_old）</small></h2>
+      <dl>
+        <dt>容器状态</dt><dd id="old-running">-</dd>
+        <dt>领用单数</dt><dd id="old-checkouts">-</dd>
+        <dt>已确认读数</dt><dd id="old-readings">-</dd>
+      </dl>
+    </div>
+    <div class="card" id="new-card">
+      <h2>新记录库 <small>db-new（独立容器 + 数据卷 vol_new）</small></h2>
+      <dl>
+        <dt>容器状态</dt><dd id="new-running">-</dd>
+        <dt>领用单数</dt><dd id="new-checkouts">-</dd>
+        <dt>已确认读数</dt><dd id="new-readings">-</dd>
+        <dt>停收窗口</dt><dd id="hold-state">-</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 换库操作 -->
+  <section class="card">
+    <h2>换库操作（值班员）</h2>
+    <div class="toolbar">
+      <button id="btn-start">① 启动换库（起新库并迁移）</button>
+      <button id="btn-hold" class="warn">② 新库停收 3 秒</button>
+      <button id="btn-confirm" class="ok">③ 确认换库（停旧库）</button>
+      <button id="btn-abort" class="danger">撤销换库</button>
+    </div>
+    <p class="hint" id="sync-info">同步任务：未启动</p>
+    <p class="hint">规则：停收期间旧库照常确认仪器读数（200ms 确认不中断），
+      新库恢复后自动追平；两库读数一条不缺、一条不重才允许确认。</p>
+  </section>
+
+  <!-- 两台仪器 -->
+  <section class="grid">
+    <div class="card instrument" id="inst-0">
+      <h2>模拟仪器 A</h2>
+      <pre class="metrics">加载中…</pre>
+      <div class="toolbar">
+        <button data-i="0" data-act="acquire">领用夹具</button>
+        <button data-i="0" data-act="release">归还夹具</button>
+        <button data-i="0" data-act="late" class="danger">迟到旧号上报（应拒绝）</button>
+      </div>
+      <div class="toolbar">
+        <select data-i="0" class="fixture-select">
+          <option>F1</option><option>F2</option><option>F3</option><option>F4</option>
+        </select>
+      </div>
+    </div>
+    <div class="card instrument" id="inst-1">
+      <h2>模拟仪器 B</h2>
+      <pre class="metrics">加载中…</pre>
+      <div class="toolbar">
+        <button data-i="1" data-act="acquire">领用夹具</button>
+        <button data-i="1" data-act="release">归还夹具</button>
+        <button data-i="1" data-act="late" class="danger">迟到旧号上报（应拒绝）</button>
+      </div>
+      <div class="toolbar">
+        <select data-i="1" class="fixture-select">
+          <option>F2</option><option>F1</option><option>F3</option><option>F4</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 按原号查询 -->
+  <section class="card">
+    <h2>按领用号查询已确认读数</h2>
+    <div class="toolbar">
+      <input id="query-no" placeholder="例如 CO-00000001" />
+      <button id="btn-query">查询</button>
+    </div>
+    <div id="query-result" class="hint">输入领用号查询（换库后原号在新库继续有效）。</div>
+  </section>
+
+  <!-- 事件日志 -->
+  <section class="card">
+    <h2>事件日志</h2>
+    <ul id="events" class="events"></ul>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
